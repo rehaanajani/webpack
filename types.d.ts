@@ -39906,21 +39906,92 @@ declare interface _functionDefineConfig {
 }
 declare interface _functionSyntaxParserFunction_1 {
 	/**
-	 * Parse a program, ECMA-262 §16.1 or §16.2, into a `SyntaxTree` read through
-	 * `A`, its node ids valid until the next JavaScript parse.
+	 * Parse a comma-separated list of component values, CSS Syntax Level 3 [§5.3.11](https://drafts.csswg.org/css-syntax/#parse-comma-list) - consumes one `<comma-token>`-stopped group of component values per iteration until EOF.
+	 */
+	(input: string, pos?: number, options?: CssParseOptions): number[][];
+	(input: CssTokenizer, pos?: number, options?: CssParseOptions): number[][];
+}
+declare interface _functionSyntaxParserFunction_10 {
+	/**
+	 * Parse a block's contents, CSS Syntax Level 3
+	 * [§5.3.6](https://drafts.csswg.org/css-syntax/#parse-block-contents).
 	 */
 	(
 		input: string,
 		pos?: number,
-		options?: JavascriptParseOptions & { parseError?: undefined }
-	): number;
+		options?: CssParseOptions
+	): { decls: number[]; rules: number[] };
 	(
-		input: string,
+		input: CssTokenizer,
 		pos?: number,
-		options?: JavascriptParseOptions
-	): undefined | number;
+		options?: CssParseOptions
+	): { decls: number[]; rules: number[] };
 }
 declare interface _functionSyntaxParserFunction_2 {
+	/**
+	 * Parse a component value, CSS Syntax Level 3 [§5.3.9](https://drafts.csswg.org/css-syntax/#parse-component-value) - strict entry point that consumes one value and returns `undefined` if non-whitespace input trails (use `consumeAComponentValue` for "one value, ignore the rest").
+	 */
+	(input: string, pos?: number, options?: CssParseOptions): undefined | number;
+	(
+		input: CssTokenizer,
+		pos?: number,
+		options?: CssParseOptions
+	): undefined | number;
+}
+declare interface _functionSyntaxParserFunction_3 {
+	/**
+	 * Parse a declaration, CSS Syntax Level 3
+	 * [§5.3.8](https://drafts.csswg.org/css-syntax/#parse-declaration).
+	 */
+	(input: string, pos?: number, options?: CssParseOptions): undefined | number;
+	(
+		input: CssTokenizer,
+		pos?: number,
+		options?: CssParseOptions
+	): undefined | number;
+}
+declare interface _functionSyntaxParserFunction_4 {
+	/**
+	 * Parse a list of component values, CSS Syntax Level 3
+	 * [§5.3.10](https://drafts.csswg.org/css-syntax/#parse-list-of-components).
+	 */
+	(input: string, pos?: number, options?: CssParseOptions): number[];
+	(input: CssTokenizer, pos?: number, options?: CssParseOptions): number[];
+}
+declare interface _functionSyntaxParserFunction_5 {
+	/**
+	 * Parse a rule, CSS Syntax Level 3
+	 * [§5.3.7](https://drafts.csswg.org/css-syntax/#parse-rule) - discards leading
+	 * whitespace, consumes one at-rule / qualified rule, and requires only trailing
+	 * whitespace; `undefined` (syntax error) otherwise.
+	 */
+	(input: string, pos?: number, options?: CssParseOptions): undefined | number;
+	(
+		input: CssTokenizer,
+		pos?: number,
+		options?: CssParseOptions
+	): undefined | number;
+}
+declare interface _functionSyntaxParserFunction_6 {
+	/**
+	 * Parse a stylesheet, CSS Syntax Level 3
+	 * [§5.3.4](https://drafts.csswg.org/css-syntax/#parse-stylesheet).
+	 */
+	(input: string, pos?: number, options?: CssParseOptions): number;
+	(input: CssTokenizer, pos?: number, options?: CssParseOptions): number;
+}
+declare interface _functionSyntaxParserFunction_7 {
+	/**
+	 * Parse a stylesheet's contents, CSS Syntax Level 3
+	 * [§5.3.5](https://drafts.csswg.org/css-syntax/#parse-stylesheets-contents) -
+	 * the top-level rule list via `consumeAStylesheetsContents` (§5.4.1): top-level
+	 * declarations are parse errors (never produced) and top-level CDO (`<!--`) /
+	 * CDC (`-->`) tokens are discarded.
+	 */
+	(input: string, pos?: number, options?: CssParseOptions): number[];
+	(input: CssTokenizer, pos?: number, options?: CssParseOptions): number[];
+}
+declare interface _functionSyntaxParserFunction_8 {
 	/**
 	 * Decode HTML character references in a string. Handles all numeric
 	 * references (with WHATWG remap of 0x00, surrogates, out-of-range, and the
@@ -39944,6 +40015,22 @@ declare interface _functionSyntaxParserFunction_2 {
 		isAttribute: undefined | boolean,
 		withMap: true
 	): DecodedEntitiesWithMap;
+}
+declare interface _functionSyntaxParserFunction_9 {
+	/**
+	 * Parse a program, ECMA-262 §16.1 or §16.2, into a `SyntaxTree` read through
+	 * `A`, its node ids valid until the next JavaScript parse.
+	 */
+	(
+		input: string,
+		pos?: number,
+		options?: JavascriptParseOptions & { parseError?: undefined }
+	): number;
+	(
+		input: string,
+		pos?: number,
+		options?: JavascriptParseOptions
+	): undefined | number;
 }
 declare interface _functionSyntaxPrinter {
 	/**
@@ -42061,7 +42148,7 @@ declare namespace exports {
 				) => number;
 				export let nonASCIIwhitespace: RegExp;
 				export let parseErrorCode: (message: string) => string;
-				export let parseProgram: _functionSyntaxParserFunction_1;
+				export let parseProgram: _functionSyntaxParserFunction_9;
 				export let parsedTree: () => null | JavascriptSyntaxTree;
 				export let printEarlyIn: (early: Map<number, number>) => void;
 				export let readParsedTree: (
@@ -42746,46 +42833,14 @@ declare namespace exports {
 				export let isLetter: (cc: number) => boolean;
 				export let isSimpleIdentifier: (value: string) => boolean;
 				export let normalizeUrl: (str: string, isString: boolean) => string;
-				export let parseABlocksContents: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => { decls: number[]; rules: number[] };
-				export let parseACommaSeparatedListOfComponentValues: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => number[][];
-				export let parseAComponentValue: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => undefined | number;
-				export let parseADeclaration: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => undefined | number;
-				export let parseAListOfComponentValues: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => number[];
-				export let parseARule: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => undefined | number;
-				export let parseAStylesheet: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => number;
-				export let parseAStylesheetsContents: (
-					input: string | CssTokenizer,
-					pos?: number,
-					options?: CssParseOptions
-				) => number[];
+				export let parseABlocksContents: _functionSyntaxParserFunction_10;
+				export let parseACommaSeparatedListOfComponentValues: _functionSyntaxParserFunction_1;
+				export let parseAComponentValue: _functionSyntaxParserFunction_2;
+				export let parseADeclaration: _functionSyntaxParserFunction_3;
+				export let parseAListOfComponentValues: _functionSyntaxParserFunction_4;
+				export let parseARule: _functionSyntaxParserFunction_5;
+				export let parseAStylesheet: _functionSyntaxParserFunction_6;
+				export let parseAStylesheetsContents: _functionSyntaxParserFunction_7;
 				export let pickTransforms: (
 					options: CssTransformOptions
 				) => undefined | CssTransformOptions;
@@ -42966,7 +43021,7 @@ declare namespace exports {
 					input: string
 				) => undefined | "utf8" | "other";
 				export let declaresUtf8: (input: string) => boolean;
-				export let decodeEntities: _functionSyntaxParserFunction_2;
+				export let decodeEntities: _functionSyntaxParserFunction_8;
 				export let decodeXmlAttribute: (value: string) => string;
 				export let decodeXmlEntities: (value: string) => string;
 				export let escapeAttribute: (
