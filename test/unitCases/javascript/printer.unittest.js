@@ -1430,7 +1430,8 @@ describe("JavaScript minifier printing a SyntaxTree", () => {
 					"javascript",
 					"javascript-minifier-printing-a-syntax-tree-should-print-a-part-a-node-prints-as-2"
 				),
-				"g(),x;"
+				"g(),x;",
+				{ compress: { unsafe: true } }
 			],
 			[
 				fixture(
@@ -2597,17 +2598,19 @@ describe("one-pass minify of reads and calls on literals", () => {
 			"javascript",
 			"one-pass-minify-of-reads-and-calls-on-literals-should-keep-only-what-the-sides"
 		);
-		// A relation throws on a symbol, which `==` does not: it stays.
+		// Unsafe may drop loose equality, but a relation still throws on a symbol.
 		expect(
-			minifyOnePass(source, { compress: {}, mangle: false }).code
+			minifyOnePass(source, { compress: { unsafe: true }, mangle: false }).code
 		).toMatchSnapshot();
-		// An object's `valueOf` may run where conversions are not taken as pure.
+		// An object's `valueOf` may run unless unsafe conversions are allowed.
+		const safe = minifyOnePass(source, { compress: {}, mangle: false }).code;
+		expect(safe).toMatchSnapshot();
 		expect(
 			minifyOnePass(source, {
-				compress: { pure_conversions: false },
+				compress: { unsafe: true, pure_conversions: false },
 				mangle: false
 			}).code
-		).toMatchSnapshot();
+		).toBe(safe);
 	});
 
 	it("should drop only the reads `pure_getters` takes as running nothing", () => {
@@ -2743,6 +2746,9 @@ describe("one-pass minify of reads and calls on literals", () => {
 		expect(
 			minifyOnePass(source, { compress: {}, mangle: false }).code
 		).toMatchSnapshot();
+		expect(
+			minifyOnePass(source, { compress: { unsafe: true }, mangle: false }).code
+		).toBe("a,c,x=(e,1);");
 		// An unknown `extends` prints, as does a computed key. A key naming `prototype`, or one reading the class's name, keeps the class.
 		expect(
 			minifyOnePass(
