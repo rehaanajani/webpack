@@ -37860,6 +37860,7 @@ declare interface TimestampAndHash {
 /**
  * A tokenizer context: what kind of brace, paren or template the tokenizer is
  * inside, which decides how the next `/` or `}` reads.
+ * `tokContexts` and every context stack keep the same ones.
  */
 declare class TokContext {
 	constructor(
@@ -38050,22 +38051,11 @@ declare abstract class TokenTables {
 /**
  * A token's kind, carrying what the parser needs to know about it without
  * re-inspecting the source: whether an expression may follow, its binary
- * precedence, and how it updates the tokenizer's context.
+ * precedence, and how it updates the tokenizer's context. `tokTypes` and
+ * `keywordTypes` keep the same ones.
  */
 declare class TokenType {
-	constructor(
-		label: string,
-		conf?: {
-			keyword?: string;
-			beforeExpr?: boolean;
-			startsExpr?: boolean;
-			isLoop?: boolean;
-			isAssign?: boolean;
-			prefix?: boolean;
-			postfix?: boolean;
-			binop?: number;
-		}
-	);
+	constructor(label: string, conf?: TokenTypeOptions);
 	label: string;
 	keyword?: string;
 	beforeExpr: boolean;
@@ -38075,7 +38065,22 @@ declare class TokenType {
 	prefix: boolean;
 	postfix: boolean;
 	binop: null | number;
-	updateContext: null | ((prevType: TokenType) => void);
+	updateContext:
+		null | ((this: JavascriptTokenizer, prevType: TokenType) => void);
+}
+
+/**
+ * what a token type allows
+ */
+declare interface TokenTypeOptions {
+	keyword?: string;
+	beforeExpr?: boolean;
+	startsExpr?: boolean;
+	isLoop?: boolean;
+	isAssign?: boolean;
+	prefix?: boolean;
+	postfix?: boolean;
+	binop?: number;
 }
 declare class TopLevelSymbol {
 	/**
